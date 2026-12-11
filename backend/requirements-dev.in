@@ -3,3 +3,4 @@
 -r requirements.in
 pytest==8.3.5
 hypothesis==6.141.1
+ortools==9.15.6755
