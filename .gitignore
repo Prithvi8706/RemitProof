@@ -14,3 +14,5 @@ frontend/out/
 .impeccable/live/sessions/
 *.log
 .hypothesis/
+bench/test/
+bench/sealed/
