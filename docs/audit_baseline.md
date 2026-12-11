@@ -2,6 +2,8 @@
 
 This file records the state of RemitProof at commit `80fc1d7` (2026-10-24), tagged `v0-audit-baseline`. It is a fixed reference. Later work is compared against it.
 
+Later state: `docs/audit_v1.md`. From generation v1 on, `python backend/scripts/audit_baseline.py --check` verifies `audit/v1/`. The v0 report in `audit/v0/` is kept unchanged and is pinned by hash in `backend/tests/test_audit_baseline.py`.
+
 All figures are computed on the 80-receipt synthetic corpus in `data/`. That corpus is a regression fixture. It was written together with the verifier's lexical rules, so no figure here is evidence of how the system behaves on text it was not written against.
 
 ## Measured figures

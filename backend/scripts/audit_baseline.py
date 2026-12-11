@@ -11,16 +11,18 @@ REPO_ROOT = BACKEND_ROOT.parent
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
+from app.models import CandidateBundle, InvestigationProposal  # noqa: E402
+from app.services.ai_investigator import InvestigatorError  # noqa: E402
 from app.services.pipeline import process_payment  # noqa: E402
 from app.services.verifier_only import VerifierOnlyInvestigator  # noqa: E402
 from app.utils.atomic import atomic_write_bytes  # noqa: E402
 from app.utils.loaders import Dataset, load_dataset, load_ground_truth  # noqa: E402
 
 
-REPORT_FORMAT_VERSION = 1
-CURRENT_AUDIT_GENERATION = "v0"
+REPORT_FORMAT_VERSION = 2
+CURRENT_AUDIT_GENERATION = "v1"
 REPORT_FILENAME = "verifier_only_baseline.json"
-SYSTEMS = ("rules_only_baseline", "verifier_only")
+SYSTEMS = ("rules_only_baseline", "verifier_only", "cached_proposal_replay")
 SCOPE = "truth-labelled exceptions that the rules-only baseline did not resolve"
 EXIT_OK = 0
 EXIT_DRIFT = 1
@@ -65,18 +67,53 @@ def matches_truth(
     )
 
 
+def load_cached_proposals(cache_path: Path) -> Dict[str, InvestigationProposal]:
+    cache = json.loads(cache_path.read_text(encoding="utf-8"))
+    proposals: Dict[str, InvestigationProposal] = {}
+    for entry in cache["entries"].values():
+        proposal = InvestigationProposal.model_validate(entry["proposal"])
+        if proposal.payment_id in proposals:
+            raise ValueError(f"two cached proposals for {proposal.payment_id}")
+        proposals[proposal.payment_id] = proposal
+    return proposals
+
+
+def proposals_sha256(proposals: Dict[str, InvestigationProposal]) -> str:
+    return _sha256_json(
+        {
+            payment_id: proposals[payment_id].model_dump(mode="json")
+            for payment_id in sorted(proposals)
+        }
+    )
+
+
+class CachedProposalInvestigator:
+    def __init__(self, proposals: Dict[str, InvestigationProposal]) -> None:
+        self.proposals = proposals
+
+    def investigate(self, bundle: CandidateBundle) -> InvestigationProposal:
+        if bundle.payment.payment_id in self.proposals:
+            return self.proposals[bundle.payment.payment_id]
+        raise InvestigatorError("no cached proposal for this payment")
+
+
 def run_cases(
-    dataset: Dataset, ground_truth: List[Dict[str, object]]
+    dataset: Dataset,
+    ground_truth: List[Dict[str, object]],
+    cached_proposals: Dict[str, InvestigationProposal],
 ) -> List[Dict[str, object]]:
     truth_by_id = {str(row["payment_id"]): row for row in ground_truth}
     investigator = VerifierOnlyInvestigator()
+    replay_investigator = CachedProposalInvestigator(cached_proposals)
     rows: List[Dict[str, object]] = []
     for payment in dataset.payments:
         result = process_payment(payment.payment_id, dataset, investigator)
+        replay = process_payment(payment.payment_id, dataset, replay_investigator)
         truth = truth_by_id[payment.payment_id]
         outcome = investigator.outcomes.get(payment.payment_id)
         baseline_resolved = result.baseline.status == "matched"
         final_auto = result.decision.decision in {"matched_normally", "resolved"}
+        replay_auto = replay.decision.decision in {"matched_normally", "resolved"}
         rows.append(
             {
                 "payment_id": payment.payment_id,
@@ -110,6 +147,15 @@ def run_cases(
                 "selected_customer": result.decision.customer_id if final_auto else None,
                 "selected_invoices": sorted(result.decision.invoice_ids) if final_auto else [],
                 "selected_credits": sorted(result.decision.credit_ids) if final_auto else [],
+                "cached_proposal_replay_decision": "resolve" if replay_auto else "abstain",
+                "cached_proposal_replay_correct_resolution": replay_auto
+                and matches_truth(
+                    replay.decision.customer_id,
+                    replay.decision.invoice_ids,
+                    replay.decision.credit_ids,
+                    truth,
+                ),
+                "cached_proposal_replay_reason": None if replay_auto else replay.decision.reason,
             }
         )
     return rows
@@ -148,20 +194,28 @@ def _section(rows: List[Dict[str, object]]) -> Dict[str, object]:
 
 
 def build_report(
-    dataset: Dataset, ground_truth: List[Dict[str, object]]
+    dataset: Dataset,
+    ground_truth: List[Dict[str, object]],
+    cached_proposals: Dict[str, InvestigationProposal],
 ) -> Dict[str, object]:
-    rows = run_cases(dataset, ground_truth)
+    rows = run_cases(dataset, ground_truth, cached_proposals)
     splits = sorted({str(row["split"]) for row in rows})
     return {
         "report_format_version": REPORT_FORMAT_VERSION,
         "audit_generation": CURRENT_AUDIT_GENERATION,
         "dataset_sha256": dataset_sha256(dataset, ground_truth),
+        "cached_proposal_count": len(cached_proposals),
+        "cached_proposals_sha256": proposals_sha256(cached_proposals),
         "scope": SCOPE,
         "systems": {
-            "rules_only_baseline": "baseline_match on the retrieved candidate bundle; no model",
+            "rules_only_baseline": "baseline_match over the complete proof set; no model",
             "verifier_only": (
                 "resolve only when exactly one financially valid allocation passes the "
                 "existing proof and sufficiency checks; no model"
+            ),
+            "cached_proposal_replay": (
+                "process_payment with the stored proposals in results/proposal_cache.json; "
+                "the model identity behind them is not verified"
             ),
         },
         "overall": _section(rows),
@@ -186,11 +240,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--data", default=str(REPO_ROOT / "data"))
     parser.add_argument("--output", default=str(default_report_path(REPO_ROOT)))
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--cache", default=str(REPO_ROOT / "results" / "proposal_cache.json"))
     args = parser.parse_args(argv)
 
     data_dir = Path(args.data).resolve()
     output = Path(args.output)
-    content = report_bytes(build_report(load_dataset(data_dir), load_ground_truth(data_dir)))
+    cached_proposals = load_cached_proposals(Path(args.cache).resolve())
+    content = report_bytes(
+        build_report(load_dataset(data_dir), load_ground_truth(data_dir), cached_proposals)
+    )
 
     if args.write:
         if output.exists() and not args.force:
