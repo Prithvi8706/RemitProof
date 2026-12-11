@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "case_id": "TPL00.original.0",
+  "seed_id": "TPL00",
+  "author_id": "your-author-id",
+  "variant": {
+    "kind": "original",
+    "index": 0,
+    "parent_case_id": null,
+    "operator": null,
+    "generator_seed": null
+  },
+  "payment": {
+    "payment_id": "REPLACE-RECEIPT-ID",
+    "date": "2026-01-15",
+    "amount": "1000.00",
+    "currency": "INR",
+    "payer_name": "REPLACE: payer name as the bank shows it",
+    "bank_reference": "REPLACE: the bank's own transaction reference",
+    "remittance_reference": "",
+    "status": "unmatched",
+    "allocated_customer_id": null
+  },
+  "related_payments": [],
+  "customers": [
+    {
+      "customer_id": "REPLACE-CUSTOMER-ID",
+      "legal_name": "REPLACE: customer legal name",
+      "aliases": [],
+      "parent_entities": [],
+      "subsidiaries": [],
+      "known_payers": []
+    }
+  ],
+  "invoices": [
+    {
+      "invoice_id": "REPLACE-INVOICE-ID",
+      "customer_id": "REPLACE-CUSTOMER-ID",
+      "amount": "1000.00",
+      "currency": "INR",
+      "issue_date": "2026-01-02",
+      "due_date": "2026-02-01",
+      "description": "REPLACE: what was sold",
+      "status": "open",
+      "allocated_payment_id": null
+    }
+  ],
+  "credits": [],
+  "emails": [
+    {
+      "email_id": "REPLACE-EMAIL-ID",
+      "sender": "someone@customer.example",
+      "customer_id": "REPLACE-CUSTOMER-ID",
+      "date": "2026-01-15",
+      "subject": "REPLACE: subject",
+      "body": "REPLACE: the message, in your own words. Delete this email if the seed has none."
+    }
+  ],
+  "gold": {
+    "decision": "allocate",
+    "customer_id": "REPLACE-CUSTOMER-ID",
+    "invoice_ids": [
+      "REPLACE-INVOICE-ID"
+    ],
+    "credit_ids": [],
+    "review_family": null,
+    "rationale": "REPLACE: one sentence saying why a careful clerk would or would not post this."
+  }
+}
