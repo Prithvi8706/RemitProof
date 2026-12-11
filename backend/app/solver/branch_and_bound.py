@@ -6,12 +6,13 @@ the target: every option net is at most its invoice amount. Both comparisons are
 """
 
 from dataclasses import dataclass
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from app.solver.problem import Group, Problem
 
 
 STATUS_COMPLETE = "complete"
+STATUS_SOLUTION_LIMIT = "solution_limit"
 
 Solution = Tuple[str, Tuple[str, ...], Tuple[str, ...]]
 
@@ -23,9 +24,14 @@ class SolveResult:
     nodes: int
 
 
+class _Stop(Exception):
+    pass
+
+
 class _Search:
-    def __init__(self, target: int) -> None:
+    def __init__(self, target: int, solution_limit: Optional[int]) -> None:
         self.target = target
+        self.solution_limit = solution_limit
         self.nodes = 0
         self.solutions: List[Solution] = []
 
@@ -48,6 +54,8 @@ class _Search:
                 self.solutions.append(
                     (group.customer_id, tuple(sorted(taken_invoices)), tuple(sorted(taken_credits)))
                 )
+                if self.solution_limit is not None and len(self.solutions) >= self.solution_limit:
+                    raise _Stop
                 return
             item = items[index]
             for option in item.options:
@@ -61,12 +69,18 @@ class _Search:
         visit(0, 0)
 
 
-def solve(problem: Problem) -> SolveResult:
+def solve(problem: Problem, solution_limit: Optional[int] = None) -> SolveResult:
+    if solution_limit is not None and solution_limit < 1:
+        raise ValueError("solution_limit must be at least 1")
     if not problem.groups:
         return SolveResult(status=STATUS_COMPLETE, solutions=(), nodes=0)
     if problem.target < 1:
         raise ValueError("target must be at least 1")
-    search = _Search(problem.target)
-    for group in problem.groups:
-        search.run_group(group)
-    return SolveResult(status=STATUS_COMPLETE, solutions=tuple(sorted(search.solutions)), nodes=search.nodes)
+    search = _Search(problem.target, solution_limit)
+    status = STATUS_COMPLETE
+    try:
+        for group in problem.groups:
+            search.run_group(group)
+    except _Stop:
+        status = STATUS_SOLUTION_LIMIT
+    return SolveResult(status=status, solutions=tuple(sorted(search.solutions)), nodes=search.nodes)
