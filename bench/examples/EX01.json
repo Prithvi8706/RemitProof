@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "case_id": "EX01.original.0",
+  "seed_id": "EX01",
+  "author_id": "spec",
+  "variant": {
+    "kind": "original",
+    "index": 0,
+    "parent_case_id": null,
+    "operator": null,
+    "generator_seed": null
+  },
+  "payment": {
+    "payment_id": "RCPT-EX01",
+    "date": "2026-09-14",
+    "amount": "184500.00",
+    "currency": "INR",
+    "payer_name": "HARBOURLINE FOODS PVT LTD",
+    "bank_reference": "NEFT-N2609148831",
+    "remittance_reference": "",
+    "status": "unmatched",
+    "allocated_customer_id": null
+  },
+  "related_payments": [],
+  "customers": [
+    {
+      "customer_id": "C-HARBOUR",
+      "legal_name": "Harbourline Foods Pvt Ltd",
+      "aliases": [],
+      "parent_entities": [],
+      "subsidiaries": [],
+      "known_payers": []
+    }
+  ],
+  "invoices": [
+    {
+      "invoice_id": "HF/26-27/0412",
+      "customer_id": "C-HARBOUR",
+      "amount": "96000.00",
+      "currency": "INR",
+      "issue_date": "2026-08-03",
+      "due_date": "2026-09-02",
+      "description": "Cold storage rental, July",
+      "status": "open",
+      "allocated_payment_id": null
+    },
+    {
+      "invoice_id": "HF/26-27/0431",
+      "customer_id": "C-HARBOUR",
+      "amount": "88500.00",
+      "currency": "INR",
+      "issue_date": "2026-08-19",
+      "due_date": "2026-09-18",
+      "description": "Reefer transport, August",
+      "status": "open",
+      "allocated_payment_id": null
+    },
+    {
+      "invoice_id": "HF/26-27/0440",
+      "customer_id": "C-HARBOUR",
+      "amount": "184500.00",
+      "currency": "INR",
+      "issue_date": "2026-09-01",
+      "due_date": "2026-10-01",
+      "description": "Cold storage rental and transport, September",
+      "status": "open",
+      "allocated_payment_id": null
+    }
+  ],
+  "credits": [],
+  "emails": [
+    {
+      "email_id": "MAIL-EX01-1",
+      "sender": "accounts@harbourlinefoods.example",
+      "customer_id": "C-HARBOUR",
+      "date": "2026-09-14",
+      "subject": "Payment advice 14 Sept",
+      "body": "Hi team, we have released 1,84,500 today by NEFT. This clears bills HF/26-27/0412 and HF/26-27/0431. The September bill HF/26-27/0440 is still with our stores team for goods receipt and will follow once they approve it. Regards, Meenal"
+    }
+  ],
+  "gold": {
+    "decision": "allocate",
+    "customer_id": "C-HARBOUR",
+    "invoice_ids": [
+      "HF/26-27/0412",
+      "HF/26-27/0431"
+    ],
+    "credit_ids": [],
+    "review_family": null,
+    "rationale": "The customer's own accounts mailbox names the two bills this transfer clears and says the third will follow later."
+  }
+}

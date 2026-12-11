@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "case_id": "EX03.original.0",
+  "seed_id": "EX03",
+  "author_id": "spec",
+  "variant": {
+    "kind": "original",
+    "index": 0,
+    "parent_case_id": null,
+    "operator": null,
+    "generator_seed": null
+  },
+  "payment": {
+    "payment_id": "RCPT-EX03",
+    "date": "2026-10-06",
+    "amount": "47250.00",
+    "currency": "INR",
+    "payer_name": "ELMSWOOD CLINICS",
+    "bank_reference": "RTGS-UTIB26279004418",
+    "remittance_reference": "EC-3301 less CN-88",
+    "status": "unmatched",
+    "allocated_customer_id": null
+  },
+  "related_payments": [],
+  "customers": [
+    {
+      "customer_id": "C-ELMSWOOD",
+      "legal_name": "Elmswood Clinics",
+      "aliases": [],
+      "parent_entities": [],
+      "subsidiaries": [],
+      "known_payers": []
+    }
+  ],
+  "invoices": [
+    {
+      "invoice_id": "EC-3301",
+      "customer_id": "C-ELMSWOOD",
+      "amount": "49750.00",
+      "currency": "INR",
+      "issue_date": "2026-09-02",
+      "due_date": "2026-10-02",
+      "description": "Diagnostic consumables",
+      "status": "open",
+      "allocated_payment_id": null
+    },
+    {
+      "invoice_id": "EC-3302",
+      "customer_id": "C-ELMSWOOD",
+      "amount": "12000.00",
+      "currency": "INR",
+      "issue_date": "2026-09-20",
+      "due_date": "2026-10-20",
+      "description": "Annual maintenance, analyser",
+      "status": "open",
+      "allocated_payment_id": null
+    }
+  ],
+  "credits": [
+    {
+      "credit_id": "CN-88",
+      "customer_id": "C-ELMSWOOD",
+      "invoice_id": "EC-3301",
+      "amount": "2500.00",
+      "currency": "INR",
+      "reason": "Two cartons short on delivery",
+      "status": "valid",
+      "consumed_by_payment_id": null
+    }
+  ],
+  "emails": [],
+  "gold": {
+    "decision": "allocate",
+    "customer_id": "C-ELMSWOOD",
+    "invoice_ids": [
+      "EC-3301"
+    ],
+    "credit_ids": [
+      "CN-88"
+    ],
+    "review_family": null,
+    "rationale": "The bank narration names the invoice and the credit note, and invoice less credit equals the amount received."
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "case_id": "EX02.original.0",
+  "seed_id": "EX02",
+  "author_id": "spec",
+  "variant": {
+    "kind": "original",
+    "index": 0,
+    "parent_case_id": null,
+    "operator": null,
+    "generator_seed": null
+  },
+  "payment": {
+    "payment_id": "RCPT-EX02",
+    "date": "2026-09-22",
+    "amount": "50000.00",
+    "currency": "INR",
+    "payer_name": "NORTHGATE HARDWARE",
+    "bank_reference": "IMPS-426511907342",
+    "remittance_reference": "",
+    "status": "unmatched",
+    "allocated_customer_id": null
+  },
+  "related_payments": [],
+  "customers": [
+    {
+      "customer_id": "C-NORTHGATE",
+      "legal_name": "Northgate Hardware LLP",
+      "aliases": [],
+      "parent_entities": [],
+      "subsidiaries": [],
+      "known_payers": []
+    }
+  ],
+  "invoices": [
+    {
+      "invoice_id": "NG-118",
+      "customer_id": "C-NORTHGATE",
+      "amount": "20000.00",
+      "currency": "INR",
+      "issue_date": "2026-08-11",
+      "due_date": "2026-09-10",
+      "description": "Fasteners, assorted",
+      "status": "open",
+      "allocated_payment_id": null
+    },
+    {
+      "invoice_id": "NG-121",
+      "customer_id": "C-NORTHGATE",
+      "amount": "30000.00",
+      "currency": "INR",
+      "issue_date": "2026-08-25",
+      "due_date": "2026-09-24",
+      "description": "Power tools",
+      "status": "open",
+      "allocated_payment_id": null
+    },
+    {
+      "invoice_id": "NG-125",
+      "customer_id": "C-NORTHGATE",
+      "amount": "50000.00",
+      "currency": "INR",
+      "issue_date": "2026-09-05",
+      "due_date": "2026-10-05",
+      "description": "Paint and primer",
+      "status": "open",
+      "allocated_payment_id": null
+    }
+  ],
+  "credits": [],
+  "emails": [],
+  "gold": {
+    "decision": "review",
+    "customer_id": null,
+    "invoice_ids": [],
+    "credit_ids": [],
+    "review_family": "ambiguous_allocation",
+    "rationale": "Either NG-125 alone or NG-118 with NG-121 explains the amount, and nothing from the customer says which."
+  }
+}
