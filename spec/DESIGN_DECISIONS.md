@@ -104,7 +104,7 @@ Only owner-adopted decisions are settled. Proposed wording is for review and has
 
 **Validated.** On the legacy corpus the largest customer has 4 eligible invoices and 2 eligible credits. No legacy payment reaches either limit.
 
-**Trade-off.** Coverage drops for large ledgers between RP-104 and RP-507. Accepted: a refusal is safe, a truncated answer is not.
+**Trade-off.** Before RP-507, the conservative limits reduce coverage. An incomplete answer requires review. The earlier DD-06 scope is recorded in PROGRESS_LEDGER.md under OG-1 and the 15 November change log.
 
 **Revised 2026-11-14, clarified 2026-12-12 (RP-507).** From RP-507 on, `search` calls the solver and returns `unknown` in four cases:
 
@@ -123,7 +123,7 @@ The limit of 3 credits per customer is removed.
 
 **Why 2,000,000 nodes.** The budget is deterministic and shared across the customer groups in one call. The earlier dry run timed it at about a third of a second on Python 3.13 and about half a second on Python 3.9. The old 589,816-node calculation concerns one group of 16 invoices and 3 credits. It does not bound the sum across groups. Ranked invoices can include customers outside the displayed customer list.
 
-**Trade-offs.** [checked] Prithvi accepted the two fallback behaviours on 12 December 2026. The revised record and implemented paths still require owner review.
+**Trade-offs.** Proposed. Owner acceptance pending. Confirm the revised admission limits and both refusal paths before releasing RP-507. Record implementation acceptance separately.
 
 1. At most 2,048 allocations may be returned. Finding a 2,049th allocation first yields `unknown` with detail `alternative_limit`. A reference could previously have selected one allocation from a larger complete list. Such a case now goes to review.
 2. A call can exhaust the shared budget even when each customer meets the old invoice and credit limits. For 50 customers each with 16 eligible invoices of 10.00, no credits and a payment of 85.00, the complete search visits 2,430,950 nodes. With the shared budget the outcome is `unknown` with detail `node_budget`. Neither stop returns partial alternatives.

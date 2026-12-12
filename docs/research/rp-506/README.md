@@ -4,7 +4,7 @@
 
 ## Search
 
-[checked] [RP-507](../../../spec/tasks/RP-507.md) is the canonical solver handoff. [DD-06](../../../spec/DESIGN_DECISIONS.md) describes both review fallbacks. The owner chose both behaviours. Owner review of the revised record and the implementation remains open. The 2,000,000-node budget is shared across customers. Finding a 2,049th allocation also stops search. Both outcomes require human review and expose no partial list.
+[checked] [RP-507](../../../spec/tasks/RP-507.md) and [DD-06](../../../spec/DESIGN_DECISIONS.md) specify both review fallbacks. **Proposed. Owner acceptance pending.** A further visit after 2,000,000 nodes across all customers or discovery of a 2,049th allocation stops the call. The first stop wins. Neither outcome exposes a partial list. Review the implemented paths separately.
 
 [checked] Test 9 now includes a complete retrieved proof set with 50 customers. This preserves 21 new tests and the planned transition from 760 to 781 passes with one expected failure. The target is unverified until implementation. The downstream suite totals in RP-508, RP-601, RP-604, RP-606, RP-605 and RP-603 stay unchanged for this amendment.
 

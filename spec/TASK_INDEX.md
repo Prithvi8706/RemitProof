@@ -194,7 +194,7 @@ Phase 5 starts from the tree the written part of Phase 3 ends on (657 passed, 1 
 
 Three titles differ from the plan. RP-502 covers credits as well, because the option builder of RP-501 turns an invoice and its credits into options before the search starts. RP-503 was "credit options" and is now the solution limit. RP-507 sets four limits, not one.
 
-[checked] OD-6 option (a) was selected on 11 December 2026 at 10:29 UTC. RP-505 used one development lock compiled by the builder under Python 3.9. Prithvi reviews the lock and records OG-2 separately.
+[checked] DESIGN_DECISIONS.md, OD-6 and its 11 December change log record option (a) and the builder compilation exception for RP-505 at `0335431`. Prithvi still reviews the lock and reconciles OG-2 in the ledger.
 
 ### Phase 6. Robustness
 
