@@ -67,7 +67,6 @@ F7_BODIES = [
     "Hold this payment. We are disputing the whole account.",
     "This payment was sent in error. Please refund it.",
 ]
-F5_REASON = "F5: a read instruction that names other invoices does not stop the rules-only match; removed by RP-606"
 F6_REASON = "F6: an identifier spelled with other separators or characters is not seen; measured by the Phase 4 reader study"
 F7_REASON = "F7: a hold that names no identifier is not read; measured by the Phase 4 reader study"
 
@@ -293,7 +292,6 @@ def test_a_prohibition_blocks_a_proposal_that_does_not_cite_the_email():
 
 
 @pytest.mark.parametrize("body", F5_BODIES)
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=F5_REASON)
 def test_f5_a_read_instruction_for_other_invoices_must_stop_the_match(body):
     assert _decision(_dataset(_unique(), [_email(body)])).decision == "human_review"
 

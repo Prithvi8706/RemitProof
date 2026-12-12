@@ -10,7 +10,7 @@ from app.models import (
 )
 from app.services.ai_investigator import InvestigatorError
 from app.services.audit_builder import build_allocation, build_evidence
-from app.services.authorization import authorizable_allocations, authorization_block_reason
+from app.services.authorization import authorizable_allocations, authorization_block_reason, match_contradictions
 from app.services.baseline_matcher import baseline_match
 from app.services.decision_artifacts import (
     build_conflict,
@@ -134,6 +134,13 @@ def process_payment(
         )
 
     baseline = baseline_match(proof_bundle, alternatives=list(outcome.alternatives))
+    if baseline.status == "matched" and match_contradictions(proof_bundle, baseline, outcome.alternatives):
+        baseline = BaselineResult(
+            payment_id=payment.payment_id,
+            status="unresolved",
+            reason="conflicting_remittance_evidence",
+            candidate_count=baseline.candidate_count,
+        )
     if baseline.status == "matched":
         latency_ms = round((time.perf_counter() - started) * 1000)
         decision = Decision(

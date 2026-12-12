@@ -1,6 +1,6 @@
 from typing import List, Optional, Sequence, Tuple
 
-from app.models import AlternativeAllocation, CandidateBundle, InvestigationProposal
+from app.models import AlternativeAllocation, BaselineResult, CandidateBundle, InvestigationProposal
 from app.services.evidence_sufficiency import evaluate_evidence_sufficiency
 from app.services.proof_engine import verify_candidate
 
@@ -62,3 +62,18 @@ def authorization_block_reason(
     if len(authorizable) == 1 and names_allocation(proposal, authorizable[0][0]):
         return None
     return REASON_PROPOSAL_NOT_AUTHORIZABLE
+
+
+def match_contradictions(
+    bundle: CandidateBundle,
+    baseline: BaselineResult,
+    alternatives: Sequence[AlternativeAllocation],
+) -> List[str]:
+    for alternative in alternatives:
+        if (
+            alternative.customer_id == baseline.customer_id
+            and set(alternative.invoice_ids) == set(baseline.matched_invoices)
+            and set(alternative.credit_ids) == set(baseline.matched_credits)
+        ):
+            return list(verify_candidate(bundle, canonical_proposal(bundle, alternative)).contradictions)
+    return ["matched allocation is not among the alternatives"]
