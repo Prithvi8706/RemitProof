@@ -90,7 +90,8 @@ def _seventeen() -> List[Invoice]:
 
 
 def test_ledger_over_the_search_limit_goes_to_review_without_a_model_call():
-    result = process_payment("PAY_1", _dataset(_seventeen()), MustNotBeCalled())
+    sixty_five = [_invoice("INV_A", "10000.00"), *[_invoice(f"INV_F{index:02d}", "7.00") for index in range(64)]]
+    result = process_payment("PAY_1", _dataset(sixty_five), MustNotBeCalled())
     decision = result.decision
     assert (decision.decision, decision.reason) == ("human_review", "search_incomplete")
     assert decision.proof == {

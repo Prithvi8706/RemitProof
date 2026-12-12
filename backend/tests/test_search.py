@@ -13,7 +13,7 @@ from app.services.alternative_finder import (
 from app.services.candidate_retriever import retrieve_candidates
 from app.services.proof_set import ProofSet, build_proof_set
 from app.services.search import (
-    CREDIT_SEARCH_LIMIT,
+    CREDITS_PER_INVOICE_LIMIT,
     INVOICE_SEARCH_LIMIT,
     SearchOutcome,
     search,
@@ -119,7 +119,7 @@ def _assert_well_formed(outcome: SearchOutcome) -> None:
 
 
 def test_limits_keep_their_values():
-    assert (INVOICE_SEARCH_LIMIT, CREDIT_SEARCH_LIMIT) == (16, 3)
+    assert (INVOICE_SEARCH_LIMIT, CREDITS_PER_INVOICE_LIMIT) == (64, 8)
 
 
 def test_one_valid_allocation_is_unique():
@@ -155,10 +155,10 @@ def test_two_valid_allocations_are_ambiguous():
 
 
 def test_incomplete_proof_set_is_unknown_and_is_never_enumerated(monkeypatch):
-    def _enumerate(bundle):
-        raise AssertionError("find_valid_alternatives must not be called")
+    def fail(*_args, **_kwargs):
+        raise AssertionError("the solver must not run")
 
-    monkeypatch.setattr("app.services.search.find_valid_alternatives", _enumerate)
+    monkeypatch.setattr("app.services.search.solve", fail)
     outcome = search(
         _proof_set(
             [_invoice("INV_A", "10000.00")],
@@ -175,12 +175,12 @@ def test_incomplete_proof_set_is_unknown_and_is_never_enumerated(monkeypatch):
     assert outcome.incomplete_reasons == ("email_cap", "customer_cap")
 
 
-def test_seventeen_eligible_invoices_for_one_customer_are_unknown_and_never_enumerated(monkeypatch):
-    def _enumerate(bundle):
-        raise AssertionError("find_valid_alternatives must not be called")
+def test_sixty_five_eligible_invoices_for_one_customer_are_unknown_and_never_searched(monkeypatch):
+    def fail(*_args, **_kwargs):
+        raise AssertionError("the solver must not run")
 
-    monkeypatch.setattr("app.services.search.find_valid_alternatives", _enumerate)
-    outcome = search(_proof_set([_invoice("INV_A", "10000.00")] + _filler(16)))
+    monkeypatch.setattr("app.services.search.solve", fail)
+    outcome = search(_proof_set([_invoice("INV_A", "10000.00"), *_filler(64)]))
     _assert_well_formed(outcome)
     assert (outcome.status, outcome.detail) == ("unknown", "invoice_limit")
 
@@ -210,13 +210,15 @@ def test_invoice_limit_is_per_customer():
     assert (outcome.status, outcome.complete) == ("unique", True)
 
 
-def test_four_eligible_credits_for_one_customer_are_unknown():
+def test_four_eligible_credits_on_one_invoice_are_searched_and_the_allocation_is_found():
+    invoices = [_invoice("INV_A", "10400.00")]
     credits = [_credit(f"CR_{index}", "INV_A", "100.00") for index in range(1, 5)]
-    proof_set = _proof_set([_invoice("INV_A", "10400.00")], credits=credits)
-    assert find_valid_alternatives(proof_set.proof_bundle) == []
-    outcome = search(proof_set)
+    bundle = _proof_set(invoices, credits=credits)
+    assert find_valid_alternatives(bundle.proof_bundle) == []
+    outcome = search(bundle)
     _assert_well_formed(outcome)
-    assert (outcome.status, outcome.detail) == ("unknown", "credit_limit")
+    assert (outcome.status, outcome.complete) == ("unique", True)
+    assert _keys(outcome) == [("CUS_1", ["INV_A"], ["CR_1", "CR_2", "CR_3", "CR_4"])]
 
 
 def test_three_eligible_credits_are_searched_completely():
