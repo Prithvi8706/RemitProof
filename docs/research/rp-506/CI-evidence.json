@@ -1,0 +1,167 @@
+[
+  {
+    "job": "Frontend (Node 24)",
+    "head": "a1c460cbe4c94de7db45e84efb4fd5f3fc995b40",
+    "conclusion": "success",
+    "source": "https://github.com/Prithvi8706/RemitProof/actions/runs/48766379015/job/149919035332",
+    "steps": [
+      [
+        "Set up job",
+        "success"
+      ],
+      [
+        "Check out repository",
+        "success"
+      ],
+      [
+        "Set up Node.js",
+        "success"
+      ],
+      [
+        "Install lockfile dependencies",
+        "success"
+      ],
+      [
+        "Run frontend tests",
+        "success"
+      ],
+      [
+        "Lint",
+        "success"
+      ],
+      [
+        "Type-check",
+        "success"
+      ],
+      [
+        "Build",
+        "success"
+      ],
+      [
+        "Post Set up Node.js",
+        "success"
+      ],
+      [
+        "Post Check out repository",
+        "success"
+      ],
+      [
+        "Complete job",
+        "success"
+      ]
+    ],
+    "observations": []
+  },
+  {
+    "job": "Backend (Python 3.9)",
+    "head": "a1c460cbe4c94de7db45e84efb4fd5f3fc995b40",
+    "conclusion": "success",
+    "source": "https://github.com/Prithvi8706/RemitProof/actions/runs/48766379015/job/149919035829",
+    "steps": [
+      [
+        "Set up job",
+        "success"
+      ],
+      [
+        "Check out repository",
+        "success"
+      ],
+      [
+        "Set up Python",
+        "success"
+      ],
+      [
+        "Install hash-locked development dependencies",
+        "success"
+      ],
+      [
+        "Check dependency consistency",
+        "success"
+      ],
+      [
+        "Run backend tests",
+        "success"
+      ],
+      [
+        "Post Set up Python",
+        "success"
+      ],
+      [
+        "Post Check out repository",
+        "success"
+      ],
+      [
+        "Complete job",
+        "success"
+      ]
+    ],
+    "observations": [
+      "2026-12-11T10:43:49.6168940Z ##[group]Run python -m pip install --disable-pip-version-check --require-hashes -r backend/requirements-dev.lock",
+      "2026-12-11T10:43:50.8937560Z Collecting hypothesis==6.141.1 (from -r backend/requirements-dev.lock (line 66))",
+      "2026-12-11T10:43:51.3638340Z Collecting ortools==9.15.6755 (from -r backend/requirements-dev.lock (line 133))",
+      "2026-12-11T10:43:53.0480702Z Collecting pytest==8.3.5 (from -r backend/requirements-dev.lock (line 353))",
+      "2026-12-11T10:44:02.6146001Z ##[group]Run python -m pip check",
+      "2026-12-11T10:44:02.9252831Z No broken requirements found.",
+      "2026-12-11T10:44:02.9586104Z ##[group]Run python -m pytest -q backend/tests",
+      "2026-12-11T10:45:17.5891937Z   /opt/hostedtoolcache/Python/3.9.25/x64/lib/python3.9/site-packages/_pytest/config/__init__.py:1441: PytestConfigWarning: Unknown config option: asyncio_default_fixture_loop_scope",
+      "2026-12-11T10:45:17.5894849Z 760 passed, 1 xfailed, 1 warning in 74.10s (0:01:14)",
+      "2026-12-11T10:44:02.9632962Z   pythonLocation: /opt/hostedtoolcache/Python/3.9.25/x64"
+    ]
+  },
+  {
+    "job": "Backend (Python 3.13)",
+    "head": "a1c460cbe4c94de7db45e84efb4fd5f3fc995b40",
+    "conclusion": "success",
+    "source": "https://github.com/Prithvi8706/RemitProof/actions/runs/48766379015/job/149919035913",
+    "steps": [
+      [
+        "Set up job",
+        "success"
+      ],
+      [
+        "Check out repository",
+        "success"
+      ],
+      [
+        "Set up Python",
+        "success"
+      ],
+      [
+        "Install hash-locked development dependencies",
+        "success"
+      ],
+      [
+        "Check dependency consistency",
+        "success"
+      ],
+      [
+        "Run backend tests",
+        "success"
+      ],
+      [
+        "Post Set up Python",
+        "success"
+      ],
+      [
+        "Post Check out repository",
+        "success"
+      ],
+      [
+        "Complete job",
+        "success"
+      ]
+    ],
+    "observations": [
+      "2026-12-11T10:43:44.0774684Z ##[group]Run python -m pip install --disable-pip-version-check --require-hashes -r backend/requirements-dev.lock",
+      "2026-12-11T10:43:46.3555196Z Collecting hypothesis==6.141.1 (from -r backend/requirements-dev.lock (line 66))",
+      "2026-12-11T10:46:16.3912302Z Collecting ortools==9.15.6755 (from -r backend/requirements-dev.lock (line 133))",
+      "2026-12-11T10:46:17.5729724Z Collecting pytest==8.3.5 (from -r backend/requirements-dev.lock (line 353))",
+      "2026-12-11T10:46:25.1522524Z ##[group]Run python -m pip check",
+      "2026-12-11T10:46:25.3094709Z No broken requirements found.",
+      "2026-12-11T10:46:25.3395301Z ##[group]Run python -m pytest -q backend/tests",
+      "2026-12-11T10:47:06.2528435Z   /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/_pytest/config/__init__.py:1441: PytestConfigWarning: Unknown config option: asyncio_default_fixture_loop_scope",
+      "2026-12-11T10:47:06.2530350Z 760 passed, 1 xfailed, 1 warning in 40.37s",
+      "2026-12-11T10:46:25.3432394Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64"
+    ]
+  }
+]
