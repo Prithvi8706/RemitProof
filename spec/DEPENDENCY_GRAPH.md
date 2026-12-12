@@ -4,6 +4,8 @@ A task starts only when every dependency is accepted and committed. Owner gates 
 
 ## Phase view
 
+The phase diagram summarizes the original workstreams. The added tasks run after the original written line. See the continuation and task-level edges below.
+
 ```mermaid
 flowchart TD
     OG0(["OG-0: spec accepted, branch, tag v0"]) --> P0
@@ -24,15 +26,15 @@ flowchart TD
     OG6(["OG-6: pre-registration and policy choice committed"]) --> P8
 ```
 
-## Critical path
+## Critical path and evidence
 
-By dependency: 182 implementation hours, 44 tasks. It is the whole written line below (174 hours, 43 tasks) and then RP-607. That is an effect of the line: each written contract starts on the tree of the one before it, so Phase 6 now follows Phase 5 although by code it needs only Phase 1 and the solver. The path to the sealed run is shorter: the written line up to RP-507, then RP-801, RP-802, RP-804, 157 hours. The path through the unwritten Phase 4 (RP-405, RP-408, then RP-801) is 145 hours and becomes the longer of those two if Phase 4 grows by 13 hours when its contracts are written.
+[checked] The original 43-contract line sums to 174 implementation hours. The earlier estimate of a 157-hour route through RP-507 to the sealed run omitted prerequisites in the edge table. H-601 requires RP-603. RP-801 also waits for RP-408, H-205 and OG-6. No revised critical-path estimate is established for the five unestimated drafts.
 
-The written contracts form one line, because each states the suite totals of the one before it. That line is 174 implementation hours.
-
-The longest wait is not on any of these paths. It is the human benchmark work (H-202, H-203): other people's time. Meet OG-3 in week 1 and send the guide then.
+Start recruiting authors and a second labeller early. The owner controls distribution, private labels, sealing and pre-registration.
 
 ## Order of the written contracts
+
+[checked] The original line and its target totals are preserved here. Proposed new work follows RP-603. The figures are contract targets, not current results.
 
 | Phase | Order | Suite at the end |
 | --- | --- | --- |
@@ -47,12 +49,28 @@ Do not hand two tasks to two agents at once, and do not reorder. Some tasks have
 
 Phase 5 was written to start after RP-305 and joins the end of the line. The written part of Phase 6 was written to start after RP-508 and joins after it. A contract written later (Phase 4, Phase 7 onward, RP-307, RP-602 and RP-607) must state the tree it starts from. If it is written to start after RP-603, it joins the end of this line. If it is written to start on an earlier tree, every written contract after that point must be re-derived on top of it: the totals of only one line can stand.
 
+## Proposed continuation
+
+| Task | Phase | Depends on | Start tree | Review | Hours |
+| --- | --- | --- | --- | --- | --- |
+| [RP-509](tasks/RP-509.md) | 5 | RP-603, RP-501 | RP-603 | Architect | Unestimated |
+| [RP-209](tasks/RP-209.md) | 2 | RP-509, RP-202 | RP-509 | Architect, then Owner | Unestimated |
+| [RP-210](tasks/RP-210.md) | 2 | RP-209, RP-205 | RP-209 | Architect | Unestimated |
+| [RP-309](tasks/RP-309.md) | 3 | RP-210, RP-301 | RP-210 | Architect | Unestimated |
+| [RP-308](tasks/RP-308.md) | 3 | RP-309, RP-302, RP-303, RP-304, RP-305, RP-306, H-205, OG-5 | RP-309 | Architect, then Owner | Unestimated |
+
+[checked] For RP-509 use the accepted RP-603 result plus any separately accepted specification and guide revision that leaves code and test totals unchanged. Record its actual parent and re-run the full suite. If the revision remains external, use RP-603 itself. For each later draft use the accepted tip of the previous row. Require the owner’s H-205 records and OG-5 decision at the RP-308 boundary. If owner records change the starting commit, capture that commit and rerun preflight before releasing the draft. No other task may intervene.
+
+[checked] The four correction cards add 1, 2, 3 and 1 passing tests by design. RP-308 proposes 18 more. Conditional pairs are 914/10, 915/10, 917/10, 920/10, 921/10 and 939/10. Measure each on both interpreters before release. No old suite pin is changed. The revised RP-507 test is in the original 21 cases. An earlier insertion requires renewed derivation of every later written contract, including any new one already bound to a start.
+
+**Owner review required.** RP-408 and RP-801 carry both RP-206 and H-205 provisionally. The source index named RP-206 while the source graph named H-205. Do not start either until the owner confirms how the two requirements are recorded. The owner’s H-205 work requires H-201, H-203, H-204, RP-207, OG-4 and the accepted RP-209 and RP-210 corrections in this proposal. H-601 is refreshed after any later mutation target change. The task table below lists direct RP successors. Human work is listed separately in the index.
+
 ## What can run in parallel
 
 | Lane | Tasks | Condition |
 | --- | --- | --- |
-| Human seed work | H-201, H-202, then H-203 and H-204 | OG-3. Needs only the guide, the template and the examples, which are printed in the contracts RP-203 and RP-201. It does not wait for code. |
-| Live model runs | H-302 | OG-5 and RP-305. The owner runs the three model systems on the dev split. Nothing else waits for a model. |
+| Human seed work | H-201, H-202, then H-203 and H-204 | Start recruitment now. Require OG-3, accepted instructions and guide hash before distribution. |
+| Live model runs | H-302 | Require RP-305, OG-5 and H-205. Record the exact prompt generation and freeze the policy and comparison inputs before sealed access. |
 
 Phase 7 (from RP-701) opens after Phase 1 by dependency. Its contracts are not written, and the same rule applies: a contract states totals for one start tree.
 
@@ -60,7 +78,7 @@ Phase 7 (from RP-701) opens after Phase 1 by dependency. Its contracts are not w
 
 1. One authorization-critical task in flight at a time.
 2. A task that removes a probe marker runs alone, and the full suite is the first thing the reviewer runs.
-3. A dependency-changing task (RP-105, RP-505, RP-603, RP-705) is split in two steps: the implementer edits the `.in` file, the owner regenerates locks. Nothing else lands between the two steps.
+3. RP-105 and RP-705 require owner lock regeneration following the input edit. For RP-505 the builder compiled the single development lock under Python 3.9 under OD-6. Owner review remains required. Nothing lands between an input change and its lock. RP-603 uses the standard library (DD-30).
 4. RP-302 and RP-401 wait for `audit/v1/` (RP-111), so every later measurement is taken on the corrected verifier.
 5. RP-801 runs once. A second run needs a written reason in the access log before it starts.
 6. Nothing outside the written order is merged between RP-001 and RP-603 unless its contract was written for that exact start tree.
@@ -86,20 +104,24 @@ Phase 7 (from RP-701) opens after Phase 1 by dependency. Its contracts are not w
 | RP-110 | RP-109 | RP-105, RP-111, RP-407, RP-507, RP-601, RP-604, RP-605, RP-606, RP-703 |
 | RP-111 | RP-110, RP-106 | RP-201, RP-401 |
 | RP-201 | RP-111 | RP-204 |
-| RP-202 | RP-204 | RP-208 |
+| RP-202 | RP-204 | RP-208, RP-209 |
 | RP-203 | RP-208 | RP-205 |
 | RP-204 | RP-201 | RP-202 |
-| RP-205 | RP-203 | RP-206 |
-| RP-206 | RP-205 | RP-207 |
+| RP-205 | RP-203 | RP-206, RP-210 |
+| RP-206 | RP-205 | RP-207, RP-408, RP-801 |
 | RP-207 | RP-206 | RP-301 |
 | RP-208 | RP-202 | RP-203 |
-| RP-301 | RP-207 | RP-302 |
-| RP-302 | RP-301 | RP-306 |
-| RP-303 | RP-304 | RP-305 |
-| RP-304 | RP-306 | RP-303 |
-| RP-305 | RP-303 | RP-307, RP-405, RP-501 |
-| RP-306 | RP-302 | RP-304, RP-408 |
+| RP-209 | RP-509, RP-202 | RP-210 |
+| RP-210 | RP-209, RP-205 | RP-309 |
+| RP-301 | RP-207 | RP-302, RP-309 |
+| RP-302 | RP-301 | RP-306, RP-308 |
+| RP-303 | RP-304 | RP-305, RP-308 |
+| RP-304 | RP-306 | RP-303, RP-308 |
+| RP-305 | RP-303 | RP-307, RP-308, RP-405, RP-501 |
+| RP-306 | RP-302 | RP-304, RP-308, RP-408 |
 | RP-307 | RP-305, OG-5 | none |
+| RP-308 | RP-309, RP-302, RP-303, RP-304, RP-305, RP-306, H-205, OG-5 | none |
+| RP-309 | RP-210, RP-301 | RP-308 |
 | RP-401 | RP-111 | RP-402, RP-403 |
 | RP-402 | RP-401 | RP-404 |
 | RP-403 | RP-401, RP-108 | RP-406 |
@@ -107,8 +129,8 @@ Phase 7 (from RP-701) opens after Phase 1 by dependency. Its contracts are not w
 | RP-405 | RP-404, RP-305 | RP-408 |
 | RP-406 | RP-403, RP-404 | RP-407 |
 | RP-407 | RP-406, RP-110 | RP-408 |
-| RP-408 | RP-407, RP-405, RP-306, H-205 | RP-602, RP-801 |
-| RP-501 | RP-305, RP-102 | RP-502, RP-505 |
+| RP-408 | RP-407, RP-405, RP-306, RP-206, H-205 | RP-602, RP-801 |
+| RP-501 | RP-305, RP-102 | RP-502, RP-505, RP-509 |
 | RP-502 | RP-501 | RP-503 |
 | RP-503 | RP-502 | RP-504 |
 | RP-504 | RP-503 | RP-505, RP-506 |
@@ -116,9 +138,10 @@ Phase 7 (from RP-701) opens after Phase 1 by dependency. Its contracts are not w
 | RP-506 | RP-505, RP-504, RP-106 | RP-507 |
 | RP-507 | RP-506, RP-110 | RP-508, RP-603, RP-801, RP-803, RP-901 |
 | RP-508 | RP-507 | RP-601 |
+| RP-509 | RP-603, RP-501 | RP-209 |
 | RP-601 | RP-508, RP-106, RP-110, RP-105 | RP-603, RP-604, RP-605 |
 | RP-602 | RP-408, H-205 | none |
-| RP-603 | RP-605, RP-601, RP-507 | RP-607 |
+| RP-603 | RP-605, RP-601, RP-507 | RP-509, RP-607 |
 | RP-604 | RP-601, RP-110 | RP-606 |
 | RP-605 | RP-606, RP-601, RP-110 | RP-603, RP-803 |
 | RP-606 | RP-604, RP-110 | RP-605 |
@@ -128,7 +151,7 @@ Phase 7 (from RP-701) opens after Phase 1 by dependency. Its contracts are not w
 | RP-703 | RP-110 | none |
 | RP-704 | RP-701 | none |
 | RP-705 | OG-2 | none |
-| RP-801 | RP-408, RP-507, H-205, H-601, OG-6 | RP-802 |
+| RP-801 | RP-408, RP-507, RP-206, H-205, H-601, OG-6 | RP-802 |
 | RP-802 | RP-801 | RP-804 |
 | RP-803 | RP-507, RP-605 | RP-804 |
 | RP-804 | RP-802, RP-803 | none |
@@ -137,7 +160,7 @@ Phase 7 (from RP-701) opens after Phase 1 by dependency. Its contracts are not w
 ## Task view
 
 <details>
-<summary>Task-level graph (64 tasks and the owner gates)</summary>
+<summary>Task-level graph (69 RP tasks and their direct gates)</summary>
 
 ```mermaid
 flowchart LR
@@ -170,6 +193,8 @@ flowchart LR
         RP206["RP-206"]
         RP207["RP-207"]
         RP208["RP-208"]
+        RP209["RP-209"]
+        RP210["RP-210"]
     end
     subgraph P3["Phase 3. Baselines and statistics"]
         RP301["RP-301"]
@@ -179,6 +204,8 @@ flowchart LR
         RP305["RP-305"]
         RP306["RP-306"]
         RP307["RP-307"]
+        RP308["RP-308"]
+        RP309["RP-309"]
     end
     subgraph P4["Phase 4. Reader study"]
         RP401["RP-401"]
@@ -199,6 +226,7 @@ flowchart LR
         RP506["RP-506"]
         RP507["RP-507"]
         RP508["RP-508"]
+        RP509["RP-509"]
     end
     subgraph P6["Phase 6. Robustness"]
         RP601["RP-601"]
@@ -230,6 +258,8 @@ flowchart LR
     OG2(["OG-2"])
     OG5(["OG-5"])
     OG6(["OG-6"])
+    H205(["H-205"])
+    H601(["H-601"])
     OG0 --> RP001
     RP001 --> RP002
     RP002 --> RP003
@@ -258,6 +288,10 @@ flowchart LR
     RP205 --> RP206
     RP206 --> RP207
     RP202 --> RP208
+    RP509 --> RP209
+    RP202 --> RP209
+    RP209 --> RP210
+    RP205 --> RP210
     RP207 --> RP301
     RP301 --> RP302
     RP304 --> RP303
@@ -266,6 +300,16 @@ flowchart LR
     RP302 --> RP306
     RP305 --> RP307
     OG5 --> RP307
+    RP309 --> RP308
+    RP302 --> RP308
+    RP303 --> RP308
+    RP304 --> RP308
+    RP305 --> RP308
+    RP306 --> RP308
+    H205 --> RP308
+    OG5 --> RP308
+    RP210 --> RP309
+    RP301 --> RP309
     RP111 --> RP401
     RP401 --> RP402
     RP401 --> RP403
@@ -280,6 +324,7 @@ flowchart LR
     RP407 --> RP408
     RP405 --> RP408
     RP306 --> RP408
+    RP206 --> RP408
     H205 --> RP408
     RP305 --> RP501
     RP102 --> RP501
@@ -295,6 +340,8 @@ flowchart LR
     RP506 --> RP507
     RP110 --> RP507
     RP507 --> RP508
+    RP603 --> RP509
+    RP501 --> RP509
     RP508 --> RP601
     RP106 --> RP601
     RP110 --> RP601
@@ -319,6 +366,7 @@ flowchart LR
     OG2 --> RP705
     RP408 --> RP801
     RP507 --> RP801
+    RP206 --> RP801
     H205 --> RP801
     H601 --> RP801
     OG6 --> RP801
@@ -328,6 +376,7 @@ flowchart LR
     RP802 --> RP804
     RP803 --> RP804
     RP507 --> RP901
+
 ```
 
 </details>

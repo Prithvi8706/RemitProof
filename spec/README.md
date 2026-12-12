@@ -11,9 +11,9 @@ Place the folder at the repository root as `spec/`.
 | Repository commit validated | `80fc1d7b9f1a9bc0bfc7490aba7d84c2aac7d00e` (2026-10-24), 15 commits, branch `main`, no tags |
 | Audit re-validated | Yes. See `AUDIT_VALIDATION.md`. Eight corrections, one new finding (F4), eleven observations from the Phase 1 dry run (section 7), ten from Phase 2 (section 8), eleven from Phase 3 (section 9), fourteen from Phase 5 (section 10) and thirteen from Phase 6 (section 12), with three new findings (F5 to F7). |
 | Architecture | Frozen. See `ARCHITECTURE.md` and `DESIGN_DECISIONS.md`. |
-| Task inventory | 64 tasks in 10 groups. See `TASK_INDEX.md`. |
+| Task inventory | [checked] 69 proposed task IDs, including 68 core and one optional. See TASK_INDEX.md. |
 | Phases | 9 (Phase 0 to Phase 8), plus one optional task |
-| Contracts ready to implement | 43 of 64: `tasks/RP-001.md` to `tasks/RP-005.md` (Phase 0), `tasks/RP-101.md` to `tasks/RP-111.md` (Phase 1), `tasks/RP-201.md` to `tasks/RP-208.md` (Phase 2), `tasks/RP-301.md` to `tasks/RP-306.md` (Phase 3) `tasks/RP-501.md` to `tasks/RP-508.md` (Phase 5) and `tasks/RP-601.md`, `RP-603.md`, `RP-604.md`, `RP-605.md`, `RP-606.md` (Phase 6) |
+| Contract files | [checked] 43 existing contracts and five drafts. The RP-203 and RP-507 revisions need review. Check the task index, gates and actual predecessor before delegation. |
 | Contracts not written | 21 (RP-307, RP-602, RP-607, Phases 4, 7 and 8, and the optional task). Their rows in `TASK_INDEX.md` are scope statements only. They are not implementation-ready. |
 
 ## Reading order
@@ -32,9 +32,9 @@ Place the folder at the repository root as `spec/`.
 
 1. Check the task's prerequisites in `PROGRESS_LEDGER.md`.
 2. Give the agent exactly three files: `IMPLEMENTER_RULES.md`, `INVARIANTS.md`, and the task contract. Give it the repository. Do not give it sealed evaluation data.
-3. The agent implements, runs the verification commands, and returns the report defined in the contract.
+3. The builder implements, runs verification, commits and pushes the task branch under R-13, then reports the verified SHA and results.
 4. A reviewer runs the "Reviewer checks" section of the contract independently. The reviewer does not rely on the agent's report.
-5. The owner commits, then updates `PROGRESS_LEDGER.md`.
+5. Only Prithvi opens pull requests, merges, accepts tasks and updates PROGRESS_LEDGER.md.
 
 ## How the Phase 0 contracts were validated
 
@@ -60,10 +60,10 @@ Everything in Phase 2 was tested on three example seeds written by the specifica
 
 Four things in Phase 2 need the owner, not an agent:
 
-1. Read and accept the authoring guide (printed in full in `tasks/RP-203.md`). It defines the labelling rule. It can be sent to authors before any Phase 2 code exists.
+1. Review RP-203 sections 6.2 and 14, verify the new pin and confirm matching credit guidance before sending the guide.
 2. Recruit at least three authors and one second labeller (OG-3), and choose where the sealed test split is stored (OG-4).
 3. Decide what happens if kappa is below 0.8: the plan says revise the guide and relabel before sealing.
-4. H-205: run the expansion, the split and the commitment on the real seeds, and record the generator seed and the split salt in `PROGRESS_LEDGER.md`. An agent must never hold the test seeds.
+4. H-205 requires the accepted benchmark corrections, OG-4 and the human prerequisites in TASK_INDEX.md. The owner expands and seals the real seeds and records the generator seed and split salt. No agent receives sealed seeds.
 
 ## How the Phase 3 contracts were validated
 
@@ -91,9 +91,9 @@ Read `docs/solver_scaling.md` (written by RP-508) before describing the solver t
 Five things in Phase 5 need the owner, not an agent:
 
 1. Derive both pruning bounds yourself from section 8 of `tasks/RP-502.md` before you accept RP-502 to RP-504. The audit asked for this and the contract is written for it.
-2. Decide OD-6 and regenerate the development lock under Python 3.9 (RP-505). OR-Tools supports Python 3.9, but under Python 3.13 the lock then builds numpy from source.
+2. Review the single development lock compiled by the builder for RP-505 under OD-6 option (a). Under Python 3.13, numpy may need a source build.
 3. Accept the revised DD-06 and DD-16 in `DESIGN_DECISIONS.md`: four limits where the plan had one, a credit limit per invoice where there was one per customer, and a list of allocations that is complete or refused.
-4. Accept one new refusal (RP-507, section 10): a small ledger with more than 2048 exact allocations used to be searched and now goes to review.
+4. Verify the two RP-507 refusals in section 10. A 2,049th allocation or an exhausted shared node budget sends the payment to review, including on some ledgers that satisfied the old per-customer limits.
 5. Decide whether a third pruning bound is worth a task. A side experiment suggests it removes most budget stops (`AUDIT_VALIDATION.md`, section 10, item X13). It is not designed, not specified and not in the inventory.
 
 ## How the Phase 6 contracts were validated

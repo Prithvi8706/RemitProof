@@ -1,6 +1,6 @@
 # Task index
 
-64 tasks: 63 in 9 phases (Phase 0 to Phase 8) plus one optional task. Forty-three have validated contracts: all of Phase 0, Phase 1, Phase 2 and Phase 5, six of the seven Phase 3 tasks and five of the seven Phase 6 tasks. The other 21 rows are scope statements. They fix the task's identity, order and size. They are not instructions, and no agent should implement from them.
+[checked] The proposed inventory contains 69 task IDs, comprising 63 originally estimated core tasks, five unestimated additions and one optional task. There are 43 previously written contracts, five new drafts and 21 scope statements. Original dry runs cover the original versions only. See the rows below for holds. Scope statements and drafts cannot be implemented.
 
 ## Reading the table
 
@@ -11,9 +11,11 @@
 | Risk | Low: additive, no behaviour change. Medium: new logic near authorization code, or a dependency change. High: changes what gets authorized, or protects the sealed test. |
 | Changes AC code | Yes: edits an authorization-critical module (`IMPLEMENTER_RULES.md` R-04). Reads only: calls such code without editing it. |
 | Review | Standard: any reviewer runs the contract's checks. Architect: the contract author reads every changed line against the invariants. Owner: needs a decision or an action only the owner can take. |
-| Contract | READY: written, dry-run and safe to delegate. NOT WRITTEN: scope only. |
+| Contract | READY requires validation and all prerequisites. REVIEW holds a revision for owner review or renewed verification. DRAFT awaits a start SHA and dry run. NOT WRITTEN is scope only. |
 
 ## Totals
+
+[checked] These rows retain the original estimates. The separate additions table below tracks unestimated work. No full revised effort total is known.
 
 | Group | Tasks | Implementation hours | Human hours | Total |
 | --- | --- | --- | --- | --- |
@@ -29,7 +31,7 @@
 | Optional | 1 | 15 | 0 | 15 |
 | **Core plan (Phases 0 to 8)** | **63** | **255** | **53** | **308** |
 
-The audit estimated about 220 hours. The difference is explained in `AUDIT_VALIDATION.md`, C6: the F4 fix, smaller reviewable steps in Phase 1, lock regeneration tasks, and human benchmark work counted explicitly. The 51 human hours cannot be delegated.
+[checked] The original core plan sums to 255 implementation hours and 53 human hours across the nine phase rows. The 53 human hours cannot be delegated. The 308 hours exclude the optional task and all five unestimated additions. See the historical C6 estimate in AUDIT_VALIDATION.md.
 
 Phase 6 moved from 26 to 37 implementation hours and from 5 to 7 tasks when its contracts were written. The hostile-input review found three unsafe behaviours of the rules-only matcher (F5 to F7), so that task grew from 3 to 5 hours and a new task of 3 hours closes F5 (RP-606). Mutation testing became a tool without a new dependency and a first report (5 hours where 6 were planned), and a new task of 8 hours for the older gate code, where the dry run found survivors (RP-607, not written). The review-reason task shrank from 6 to 5 hours because it no longer edits the pipeline. One human task was added: the owner triages surviving mutants (H-601, 2 hours).
 
@@ -41,7 +43,19 @@ Phase 2 moved from 31 to 37 implementation hours and from 26 to 28 human hours w
 
 Phase 1 moved from 39 to 41 hours when its contracts were written: the property tests (RP-106) and the Phase 1 record (RP-111) turned out larger than the scope statements assumed, and RP-101 and RP-104 smaller.
 
-Cut order if time is short, unchanged from the audit: the second model family (`P-2llm`), RP-508, RP-603, RP-704. Never cut Phases 0 to 3.
+Historical cut order from the audit (re-derive downstream contracts and resolve H-601 before any cut): the second model family (`P-2llm`), RP-508, RP-603, RP-704. Never cut Phases 0 to 3.
+
+## Proposed additions after RP-603
+
+These five rows add two tasks to Phase 2, two to Phase 3 and one to Phase 5. The revised counts in those phases are 10, 9 and 9. The other phase counts are unchanged. The core inventory becomes 68 and the optional task remains separate. No new task is READY. Each start tree is the exact accepted predecessor with all approved earlier changes. See DEPENDENCY_GRAPH.md for what must be recorded at the handover.
+
+| Task | Phase | Depends on | Start tree | Review | Hours |
+| --- | --- | --- | --- | --- | --- |
+| `RP-509` | 5 | RP-603, RP-501 | RP-603 | Architect | Unestimated |
+| `RP-209` | 2 | RP-509, RP-202 | RP-509 | Architect, then Owner | Unestimated |
+| `RP-210` | 2 | RP-209, RP-205 | RP-209 | Architect | Unestimated |
+| `RP-309` | 3 | RP-210, RP-301 | RP-210 | Architect | Unestimated |
+| `RP-308` | 3 | RP-309, RP-302, RP-303, RP-304, RP-305, RP-306, H-205, OG-5 | RP-309 | Architect, then Owner | Unestimated |
 
 ## Inventory
 
@@ -71,7 +85,7 @@ Cut order if time is short, unchanged from the audit: the second model family (`
 | [RP-110](tasks/RP-110.md) | Authorization does not depend on what was proposed (closes two F4 probes) | RP-109 | 5 | High | Yes | Architect | READY |
 | [RP-111](tasks/RP-111.md) | Audit generation v1 and the Phase 1 record | RP-110, RP-106 | 3 | Low | No | Owner | READY |
 
-Execution order. It is fixed, and it is not the numeric order:
+Original execution order. It is fixed, and it is not the numeric order:
 
 RP-101, RP-102, RP-103, RP-104, RP-107, RP-108, RP-109, RP-110, RP-105, RP-106, RP-111.
 
@@ -83,12 +97,14 @@ Each contract states the suite totals it expects at its start, and those totals 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [RP-201](tasks/RP-201.md) | Benchmark case format | RP-111 | 4 | Low | No | Standard | READY |
 | [RP-202](tasks/RP-202.md) | Case validator and the benchmark's own oracle | RP-204 | 6 | Medium | No | Architect | READY |
-| [RP-203](tasks/RP-203.md) | Authoring guide and seed template | RP-208 | 4 | Low | No | Owner | READY |
+| [RP-203](tasks/RP-203.md) | Authoring guide and seed template | RP-208 | 4 | Low | No | Owner | REVIEW |
 | [RP-204](tasks/RP-204.md) | Case-to-Dataset adapter | RP-201 | 2 | Low | No | Standard | READY |
 | [RP-205](tasks/RP-205.md) | Deterministic variants: renamed IDs, reordered and padded ledgers, one generated twin | RP-203 | 10 | Medium | No | Architect | READY |
 | [RP-206](tasks/RP-206.md) | Seed-level split, commitment to the sealed test split, access log | RP-205 | 5 | Medium | No | Owner | READY |
 | [RP-207](tasks/RP-207.md) | Leak guard: no sentence of the sealed test split in the repository | RP-206 | 3 | Low | No | Standard | READY |
 | [RP-208](tasks/RP-208.md) | Blind copies for the second labeller and the agreement report | RP-202 | 3 | Low | No | Standard | READY |
+| [RP-209](tasks/RP-209.md) | Linked credit cap in benchmark truth | RP-509, RP-202 | Unestimated | High | No | Architect, then Owner | DRAFT |
+| [RP-210](tasks/RP-210.md) | Deterministic expansion with finite ID spaces | RP-209, RP-205 | Unestimated | Medium | No | Architect | DRAFT |
 
 Human work in this phase, not delegable:
 
@@ -98,15 +114,15 @@ Human work in this phase, not delegable:
 | H-202 | Collect at least 48 seeds from at least 3 other authors | RP-203, OG-3 | 10 |
 | H-203 | Second labelling and adjudication; report kappa | H-202, RP-208 | 6 |
 | H-204 | Human paraphrases, two per seed, by a different author | H-202 | 4 |
-| H-205 | Owner expands, splits and seals the real seeds; commits the commitment, the fingerprints, the split record and the dev seeds | H-201, H-203, H-204, RP-207, OG-4 | 2 |
+| H-205 | Owner expands, splits and seals the real seeds; commits the commitment, the fingerprints, the split record and the dev seeds | H-201, H-203, H-204, RP-207, RP-209, RP-210, OG-4 | 2 |
 
-Execution order. It is fixed, and it is not the numeric order:
+Original execution order. It is fixed, and it is not the numeric order:
 
 RP-201, RP-204, RP-202, RP-208, RP-203, RP-205, RP-206, RP-207.
 
 Phase 2 starts from the tree Phase 1 ends on (430 passed, 1 expected failure) and ends at 565 passed, 1 expected failure. No Phase 2 task changes runtime code.
 
-The human work can start before any Phase 2 code exists. The guide, the seed template and the two worked examples are printed in full in the contracts RP-203 and RP-201. Once OG-3 is met the owner may send them to authors as they are.
+Human recruitment can begin now. Before distribution the owner verifies OG-3, the current RP-203 guide pin, the sender protocol and consistent credit instructions for authors and labellers. Do not seal until the owner settles the benchmark corrections and verifies all affected labels.
 
 ### Phase 3. Baselines and statistics
 
@@ -119,6 +135,8 @@ The human work can start before any Phase 2 code exists. The guide, the seed tem
 | [RP-305](tasks/RP-305.md) | Run recorder: repeated runs, determinism check, run manifest | RP-303 | 3 | Medium | No | Standard | READY |
 | [RP-306](tasks/RP-306.md) | Results table: scopes, strata, paired comparisons | RP-302 | 4 | Low | No | Standard | READY |
 | RP-307 | Investigator prompt example fix; stored proposals regenerated with a live model; freeze generation bump | RP-305, OG-5 | 4 | High | No | Owner | NOT WRITTEN |
+| [RP-308](tasks/RP-308.md) | Agreement cutoff and conformal abstention | RP-309, RP-302, RP-303, RP-304, RP-305, RP-306, H-205, OG-5 | Unestimated | High | No | Architect, then Owner | DRAFT |
+| [RP-309](tasks/RP-309.md) | Exact McNemar test for large discordant counts | RP-210, RP-301 | Unestimated | Medium | No | Architect | DRAFT |
 
 Human work in this phase, not delegable:
 
@@ -127,7 +145,7 @@ Human work in this phase, not delegable:
 | H-301 | Pre-registration document, citing the test commitment hash | RP-306, H-205 | 3 |
 | H-302 | Owner runs the model systems on the dev split with the recorder, two runs each, and keeps the manifests | RP-305, OG-5, H-205 | 3 |
 
-Execution order of the written contracts. It is fixed, and it is not the numeric order:
+Execution order of the original written contracts. It is fixed, and it is not the numeric order:
 
 RP-301, RP-302, RP-306, RP-304, RP-303, RP-305.
 
@@ -146,7 +164,7 @@ RP-303 and RP-305 are ready as code and were tested with a stand-in for the mode
 | RP-405 | LLM reader and prompt | RP-404, RP-305 | 8 | Medium | No | Architect | NOT WRITTEN |
 | RP-406 | Reading policies | RP-403, RP-404 | 3 | High | Yes | Architect | NOT WRITTEN |
 | RP-407 | Constraint mapping from accepted assertions into search | RP-406, RP-110 | 3 | High | Yes | Architect | NOT WRITTEN |
-| RP-408 | Policy runner on dev and frontier table | RP-407, RP-405, RP-306, RP-206 | 5 | Low | No | Standard | NOT WRITTEN |
+| RP-408 | Policy runner on dev and frontier table | RP-407, RP-405, RP-306, RP-206, H-205 | 5 | Low | No | Standard | NOT WRITTEN |
 
 Human work in this phase, not delegable:
 
@@ -164,10 +182,11 @@ Human work in this phase, not delegable:
 | [RP-504](tasks/RP-504.md) | Node budget: a search that cannot finish says so | RP-503 | 2 | High | Yes | Architect | READY |
 | [RP-505](tasks/RP-505.md) | OR-Tools as a development dependency; lock regeneration | RP-504, RP-501, OG-2 | 3 | Medium | No | Owner | READY |
 | [RP-506](tasks/RP-506.md) | The solver against three independent references, and adversarial families | RP-505, RP-504, RP-106 | 5 | Medium | Reads only | Architect | READY |
-| [RP-507](tasks/RP-507.md) | The search delegates to the solver; limits of 64 invoices, 8 credits per invoice, 2048 allocations, 2,000,000 nodes | RP-506, RP-110 | 4 | High | Yes | Architect, then Owner | READY |
+| [RP-507](tasks/RP-507.md) | The search delegates to the solver; limits of 64 invoices, 8 credits per invoice, 2048 allocations, 2,000,000 nodes | RP-506, RP-110 | 4 | High | Yes | Architect, then Owner | REVIEW |
 | [RP-508](tasks/RP-508.md) | Scaling experiment and table | RP-507 | 3 | Low | No | Standard, then Owner | READY |
+| [RP-509](tasks/RP-509.md) | Exact conversion without integer text | RP-603, RP-501 | Unestimated | High | Yes | Architect | DRAFT |
 
-Execution order. It is fixed, and here it is the numeric order:
+Original execution order. It is fixed, and here it is the numeric order:
 
 RP-501, RP-502, RP-503, RP-504, RP-505, RP-506, RP-507, RP-508.
 
@@ -175,7 +194,7 @@ Phase 5 starts from the tree the written part of Phase 3 ends on (657 passed, 1 
 
 Three titles differ from the plan. RP-502 covers credits as well, because the option builder of RP-501 turns an invoice and its credits into options before the search starts. RP-503 was "credit options" and is now the solution limit. RP-507 sets four limits, not one.
 
-RP-505 needs OG-2 and a new owner decision, OD-6 (`DESIGN_DECISIONS.md`): OR-Tools supports Python 3.9, but one of its dependencies has no wheel for Python 3.13 at the version Python 3.9 needs.
+[checked] OD-6 option (a) was selected on 11 December 2026 at 10:29 UTC. RP-505 used one development lock compiled by the builder under Python 3.9. Prithvi reviews the lock and records OG-2 separately.
 
 ### Phase 6. Robustness
 
@@ -219,7 +238,7 @@ Two tasks are not written. RP-602 needs the policy runner of RP-408 and real dev
 
 | ID | Title | Depends on | Hours | Risk | Changes AC code | Review | Contract |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| RP-801 | Sealed-run script with hash check and access logging | RP-408, RP-507, RP-206, H-601, OG-6 | 4 | High | No | Owner | NOT WRITTEN |
+| RP-801 | Sealed-run script with hash check and access logging | RP-408, RP-507, RP-206, H-205, H-601, OG-6 | 4 | High | No | Owner | NOT WRITTEN |
 | RP-802 | Final tables generator | RP-801 | 3 | Low | No | Standard | NOT WRITTEN |
 | RP-803 | Republish the legacy snapshot as a new generation; API and frontend compatibility | RP-507, RP-605 | 5 | High | No | Architect | NOT WRITTEN |
 | RP-804 | README rewrite and report skeleton | RP-802, RP-803 | 5 | Low | No | Owner | NOT WRITTEN |
@@ -237,6 +256,10 @@ Human work in this phase, not delegable:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | RP-901 | Deduction model: tax withheld and bank fee as explained residuals | RP-507 | 15 | High | Yes | Architect | NOT WRITTEN |
 
+## Unresolved source differences
+
+[checked] On d0c8227 the original index lists RP-206 for RP-408 and RP-801. The graph lists H-205 instead. Both are shown here provisionally for owner review. RP-206 supplies the tooling and H-205 the owner-created records. Hold these two starts until the discrepancy is settled. The ledger also associates OG-5 with RP-305, whose tests use stand-ins. The owner must resolve the gate record. All live runs require the model decision.
+
 ## Scope notes for unwritten contracts
 
 These record what each contract must settle. They exist so the contract author does not rediscover constraints.
@@ -247,11 +270,11 @@ All eleven contracts are written and dry-run. The scope notes that stood here ar
 
 ### Phase 2
 
-All eight contracts are written and dry-run. The scope note that stood here is superseded. Differences from it, with reasons, are in `AUDIT_VALIDATION.md` section 8 and `DESIGN_DECISIONS.md` DD-26.
+The original eight contracts had dry runs. RP-209 and RP-210 are draft follow-ups. The scope note that stood here is superseded. Differences from it, with reasons, are in `AUDIT_VALIDATION.md` section 8 and `DESIGN_DECISIONS.md` DD-26.
 
 ### Phase 3
 
-Six contracts are written and dry-run. Their old scope notes are superseded. Differences, with reasons, are in `AUDIT_VALIDATION.md` section 9 and `DESIGN_DECISIONS.md` DD-21 and DD-27.
+The original six contracts had dry runs. RP-308 and RP-309 are drafts. Their old scope notes are superseded. Differences, with reasons, are in `AUDIT_VALIDATION.md` section 9 and `DESIGN_DECISIONS.md` DD-21 and DD-27.
 
 - **RP-307.** Not written. Replaces the worked example in `backend/app/prompts/investigator.txt` (which leaks placeholder identifiers into proposals), regenerates the stored proposals with an identified live model, and bumps the freeze generation. It is the only task before RP-803 allowed to edit that prompt. It was split out of RP-303 because it cannot be dry-run without a model, and because it changes a frozen input that the published snapshot depends on. Its contract must be written with a model available, and must list every test that pins the old prompt hash.
 
@@ -263,7 +286,7 @@ Six contracts are written and dry-run. Their old scope notes are superseded. Dif
 
 ### Phase 5
 
-All eight contracts are written and dry-run. The scope notes that stood here are superseded. Differences from the plan, with reasons, are in `AUDIT_VALIDATION.md` section 10 and `DESIGN_DECISIONS.md` (DD-06, DD-16, OD-6, change log 2026-11-14).
+The original eight contracts had dry runs. RP-507 has revised checks and RP-509 is a draft. The scope notes that stood here are superseded. Differences from the plan, with reasons, are in `AUDIT_VALIDATION.md` section 10 and `DESIGN_DECISIONS.md` (DD-06, DD-16, OD-6, change log 2026-11-14).
 
 The audit's note stands: the owner should be able to derive both pruning bounds before accepting RP-502 to RP-504. The derivation, in plain words and with a worked example, is section 8 of `tasks/RP-502.md`.
 

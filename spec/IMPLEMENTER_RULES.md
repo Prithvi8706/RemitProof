@@ -58,7 +58,7 @@ Once Phase 1 has created them, also: `backend/app/services/proof_set.py`, `searc
 
 Run them only if your contract gives the full command line.
 
-**R-13. Git.** Do not commit, amend, tag, push, pull, rebase, stash, reset, clean or switch branches. Leave your work in the working tree. Do not create files outside the repository.
+**R-13. Git.** Effective 11 December 2026, the builder implements each assigned READY contract on its own `rp/RP-XXX` branch and pushes that branch. Stack branches in PROGRESS_LEDGER.md execution order from the exact committed predecessor specified by the contract. Check the owner gates and prerequisite acceptances first. The author field must be `Prithvi8706` with Prithvi’s verified commit email. A matching GitHub login alone is insufficient. No AI co-author trailer. Only Prithvi opens pull requests, merges and records acceptance. Stage only named files. Check the required clean start, branch, parent, author and contract results. Run working-tree and diff checks before committing. Verify the commit metadata, changed paths and parent before a normal push to that same task branch. Report the remote SHA. Stop on a mismatch. Never write to `main`, `research/v1`, `dev` or another branch. No PRs, merges, amendments, tags, force-pushes, pulls, rebases, stashes, resets, cleaning or ledger edits. Do not create files outside the repository. For a draft or a review, no Git writes.
 
 **R-14. Evidence over belief.** A passing suite is not proof of correctness. Run every verification command in your contract and paste the real output. Never write an expected result into your report that you did not observe.
 

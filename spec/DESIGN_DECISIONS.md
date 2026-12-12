@@ -1,6 +1,6 @@
 # Design decisions
 
-Each decision is settled. An implementer who believes a decision is wrong stops and reports. Only the owner changes a decision, by adding a dated entry at the end of this file.
+Only owner-adopted decisions are settled. Proposed wording is for review and has no implementation authority. An implementer who believes a decision is wrong stops and reports. Only the owner changes a decision, by adding a dated entry at the end of this file.
 
 "Validated" means the decision was exercised in a dry run: Phase 0 for DD-02, DD-03, DD-10, DD-13 and DD-14, Phase 1 for DD-04 to DD-09 and DD-11, Phase 5 for DD-15, DD-16 and the revised DD-06, Phase 6 for DD-28 to DD-30. "Reasoned" means it follows from inspected code and was not yet exercised; the task that implements it must validate it when its contract is written.
 
@@ -13,7 +13,7 @@ Each decision is settled. An implementer who believes a decision is wrong stops 
 | DD-03 | `CandidateBundle` is the prompt view and stays byte-stable | Validated |
 | DD-04 | `ProofSet` is a superset of the prompt view | Validated. Revised 2026-11-12. |
 | DD-05 | Search has four outcomes and one choke point | Validated. Revised 2026-11-12. |
-| DD-06 | Enumeration limits are 16 invoices and 3 credits per customer until the solver lands. From RP-507: 64 invoices per customer, 8 credits per invoice, 2048 allocations, 2,000,000 nodes | Validated. Extended 2026-11-12. Revised 2026-11-14. |
+| DD-06 | RP-507 admits up to 64 eligible invoices per customer, 8 credits per invoice and 2,048 results. One 2,000,000-node budget covers the call. | Revised wording for owner review |
 | DD-07 | An unread instruction blocks authorization | Validated. Made stricter 2026-11-12. |
 | DD-08 | Citations are derived; citation quality is a metric | Validated |
 | DD-09 | Authorization is proposal-independent | Validated. Conservative form chosen 2026-11-12. |
@@ -30,7 +30,7 @@ Each decision is settled. An implementer who believes a decision is wrong stops 
 | DD-20 | RemitBench is split by seed and its test split is sealed | Validated on the example seeds. Extended 2026-11-13. |
 | DD-21 | Evaluation harness v2 is new code; the legacy evaluator is frozen | Reasoned |
 | DD-22 | Reason codes are reserved | Reasoned. One reserved reason withdrawn 2026-11-14. |
-| DD-23 | Implementers do not commit, tag or push | Owner preference |
+| DD-23 | Builder commits and pushes only the assigned task branch in ledger order | OD-5 revised 2026-12-11 |
 | DD-24 | Sandbox limits are unchanged | Reasoned. Checked against the allocation cap 2026-11-14. |
 | DD-25 | Scope exclusions | Owner direction |
 | DD-26 | Benchmark tooling: location, label, oracle, what a variant may change | Validated on the example seeds |
@@ -38,6 +38,7 @@ Each decision is settled. An implementer who believes a decision is wrong stops 
 | DD-28 | A rules-only match must survive its own proof | Validated 2026-11-16 |
 | DD-29 | The review reason of a case is computed beside the decision path and published only by RP-803 | Validated 2026-11-16 |
 | DD-30 | Mutation testing uses a standard-library runner; triage is the owner's | Validated on the dry-run code 2026-11-16 |
+| DD-31 | Agreement and conformal abstention are benchmark comparisons only | Proposed. Owner review pending |
 
 ---
 
@@ -105,13 +106,13 @@ Each decision is settled. An implementer who believes a decision is wrong stops 
 
 **Trade-off.** Coverage drops for large ledgers between RP-104 and RP-507. Accepted: a refusal is safe, a truncated answer is not.
 
-**Revised 2026-11-14 (RP-507).** From RP-507 on, `search` calls the solver and returns `unknown` in four cases:
+**Revised 2026-11-14, clarified 2026-12-12 (RP-507).** From RP-507 on, `search` calls the solver and returns `unknown` in four cases:
 
 | Limit | Value | Detail string |
 | --- | --- | --- |
 | Eligible invoices for one customer | more than 64 | `invoice_limit` |
 | Eligible credits linked to one eligible invoice | more than 8 | `credit_limit` |
-| Search nodes in one call | 2,000,000 visited without finishing | `node_budget` |
+| Search nodes in one call | A further visit would exceed 2,000,000 | `node_budget` |
 | Exact allocations | more than 2048 | `alternative_limit` |
 
 The limit of 3 credits per customer is removed.
@@ -120,12 +121,15 @@ The limit of 3 credits per customer is removed.
 
 **Why there is a cap on allocations.** Every later stage needs the whole list: the rules-only matcher filters it before counting, the gate checks the evidence against each entry, authorization tests each entry, and the result publishes all of them. A list that stops at the second allocation would let a later stage read "exactly one" out of two that hide a third. So the list is complete or it is refused. It also has to be bounded, because authorization costs the square of its length (measured 1.3 s at 210 alternatives, 6.7 s at 495). 2048 is the smallest power of two above the most a ledger accepted by the sandbox can produce (255 invoice sets times 8 credit sets, 2040), so DD-24 holds: no sandbox request is refused for this reason.
 
-**Why 2,000,000 nodes.** A search that runs out stops after about a third of a second on Python 3.13 and about half a second on Python 3.9 on the dry-run machine. The budget counts nodes, not time, so the outcome for a ledger is the same on every machine. Inside the old limits the budget cannot be reached: the largest possible tree for 16 invoices and 3 credits has 589,816 nodes.
+**Why 2,000,000 nodes.** The budget is deterministic and shared across the customer groups in one call. The earlier dry run timed it at about a third of a second on Python 3.13 and about half a second on Python 3.9. The old 589,816-node calculation concerns one group of 16 invoices and 3 credits. It does not bound the sum across groups. Ranked invoices can include customers outside the displayed customer list.
 
-**Trade-offs, both accepted by the owner with RP-507.**
+**Trade-offs.** [checked] Prithvi accepted the two fallback behaviours on 12 December 2026. The revised record and implemented paths still require owner review.
 
-1. One new refusal. A ledger inside the old limits with more than 2048 exact allocations (for example 16 equal invoices and a payment for 8 of them, 12,870 allocations) was searched before and is `unknown` now.
-2. The limit of 64 is real for payments that cover one or two invoices and mostly nominal beyond that. On 360 synthetic ledgers of 64 invoices the search answers 119 and refuses 241 (RP-508). A refusal is safe. The number must not be described as "solved up to 64".
+1. At most 2,048 allocations may be returned. Finding a 2,049th allocation first yields `unknown` with detail `alternative_limit`. A reference could previously have selected one allocation from a larger complete list. Such a case now goes to review.
+2. A call can exhaust the shared budget even when each customer meets the old invoice and credit limits. For 50 customers each with 16 eligible invoices of 10.00, no credits and a payment of 85.00, the complete search visits 2,430,950 nodes. With the shared budget the outcome is `unknown` with detail `node_budget`. Neither stop returns partial alternatives.
+3. Raising invoice and credit limits permits new automation when search finishes. The historical RP-508 dry run reports 119 answers and 241 refusals on 360 synthetic ledgers with 64 invoices. The invoice count is an admission limit, not a promise of completion.
+
+[checked] The first stop encountered wins. A completed search with exactly 2,048 allocations may return all of them. If a further node is needed after the budget is consumed, return `unknown`. Never publish a prefix. See RP-507 sections 6, 8 and 10.
 
 ## DD-07. An unread instruction blocks authorization
 
@@ -201,7 +205,7 @@ Canonical citations for an alternative, in order and without duplicates: the alt
 
 ## DD-12. No new runtime dependency through Phase 7
 
-**Decision.** `backend/requirements.in`, `backend/requirements.lock`, `backend/requirements.txt` and the root `requirements.txt` do not change. Development dependencies (Hypothesis, OR-Tools, a mutation tool, Ruff, mypy) are added only by RP-105, RP-505, RP-603 and RP-705. RP-105 pins `hypothesis==6.141.1`, the newest release that supports Python 3.9. In the dry run the regenerated lock added three packages (`hypothesis`, `attrs`, `sortedcontainers`) and changed the version or hashes of none. RP-505 pins `ortools==9.15.6755`, the newest release, which supports Python 3.9. Its lock adds ten packages (`ortools`, `absl-py`, `immutabledict`, `numpy`, `pandas`, `protobuf`, `python-dateutil`, `pytz`, `six`, `tzdata`) and changes none. numpy is pinned at 2.0.2, which has no wheel for Python 3.13 (OD-6). An implementer edits the `.in` file only. The owner regenerates the hash locks under Python 3.9 with the command in the lock header.
+**Decision.** `backend/requirements.in`, `backend/requirements.lock`, `backend/requirements.txt` and the root `requirements.txt` do not change. Development dependencies (Hypothesis, OR-Tools, Ruff, mypy) are added only by RP-105, RP-505 and RP-705. RP-105 pins `hypothesis==6.141.1`, the newest release that supports Python 3.9. In the dry run the regenerated lock added three packages (`hypothesis`, `attrs`, `sortedcontainers`) and changed the version or hashes of none. RP-505 pins `ortools==9.15.6755`, the newest release, which supports Python 3.9. Its lock adds ten packages (`ortools`, `absl-py`, `immutabledict`, `numpy`, `pandas`, `protobuf`, `python-dateutil`, `pytz`, `six`, `tzdata`) and changes none. numpy is pinned at 2.0.2, which has no wheel for Python 3.13 (OD-6). Normally the implementer edits the `.in` file only and the owner regenerates hash locks under Python 3.9 with the command in the lock header. Under OD-6 the builder compiled the development lock for RP-505 only. The owner reviews it. RP-603 uses the standard library under DD-30.
 
 **Why.** CI installs with `--require-hashes`. The solver is hand-written and logging uses the standard library, so production needs nothing new.
 
@@ -243,7 +247,7 @@ Canonical citations for an alternative, in order and without duplicates: the alt
 
 **Validated.** No disagreement between the solver and any of three references (the enumerator, the brute force of RP-106, CP-SAT) over 600 drawn problems, 300 generated ledgers, 60 ledgers of 17 to 20 invoices per customer, 74 adversarial cases and the 80 legacy payments.
 
-**Not built, and a known weakness.** The two bounds are weak on large ledgers with many amounts of similar size. See DD-06, trade-off 2, and `AUDIT_VALIDATION.md` section 10, item X13.
+**Not built, and a known weakness.** The two bounds are weak on large ledgers with many amounts of similar size. See DD-06, trade-off 3, and `AUDIT_VALIDATION.md` section 10, item X13.
 
 ## DD-17. The model becomes a reader; the proposer stays as a baseline
 
@@ -265,7 +269,7 @@ Canonical citations for an alternative, in order and without duplicates: the alt
 
 **Leak guard.** The repository holds one-way fingerprints of the test messages' sentences (five words or more), and a test fails when any text file in the repository contains a matching sentence. The first scope note said "no test-seed identifier in the repository". A seed ID is a counter and proves nothing either way. A copied sentence is what a leak looks like.
 
-**Limit.** The guard catches copies, not paraphrases, and not sentences shorter than five words.
+**Limit.** The guard matches complete normalized sentences of at least five words in the covered fields and files. It can miss a verbatim passage joined to a word label or to more text, and it misses paraphrases. An empty or missing fingerprint set cannot establish separation. The owner controls access and checks the sealing artifacts independently.
 
 ## DD-21. Evaluation harness v2 is new code; the legacy evaluator is frozen
 
@@ -279,9 +283,11 @@ Canonical citations for an alternative, in order and without duplicates: the alt
 
 **Withdrawn 2026-11-14.** The reserved reason `solver_timeout` is not introduced. A search that runs out of its node budget is one more way for the search to be incomplete, and DD-05 already maps every such case to `search_incomplete`. The cause travels in `Decision.proof["search_detail"]` as `node_budget` (RP-507). A second reason for the same decision would have needed a second early return in `process_payment` for no gain. It is also not a timeout: the budget counts nodes.
 
-## DD-23. Implementers do not commit, tag or push
+## DD-23. Task branches and owner authority
 
-**Decision.** An implementer leaves its work in the working tree and returns a report. The owner reviews, commits and tags.
+**Decision.** Effective 11 December 2026, the builder implements each assigned READY contract on its own `rp/RP-XXX` branch and pushes that branch. Stack branches in PROGRESS_LEDGER.md execution order from the exact committed predecessor specified by the contract. Check the owner gates and prerequisite acceptances first. The author field must be `Prithvi8706` with Prithvi’s verified commit email. A matching GitHub login alone is insufficient. No AI co-author trailer. Only Prithvi opens pull requests, merges and records acceptance.
+
+The builder may create or switch only to the named task branch. Never write to `main`, `research/v1`, `dev` or any other branch. No tags, force-pushes, history edits or ledger changes. Verify the parent, allowed files, author and required checks before pushing. Report the branch and commit. A push stages work for review. It confers no acceptance. Stop on a missing start tree, a divergent remote or an identity mismatch. This supersedes the 15 November exception for builder writes to `research/v1`.
 
 ## DD-24. Sandbox limits are unchanged
 
@@ -304,6 +310,8 @@ Recorded 2026-11-13 while writing the Phase 2 contracts. Validated on three exam
 **Label.** `allocate` with an exact allocation, or `review` with one of eight families. Whether an automatic decision was "easy" is not part of the label. It is computed in Phase 3 from what the rules-only baseline does.
 
 **Rules of the benchmark's world.** Exact amounts only, one customer per allocation, no default such as oldest-first. They are stated in the authoring guide, and the generated variants are only correct under them.
+
+**Proposed clarification for RP-209.** Assess selected credits per linked invoice. Equality is allowed and unused excess credits do not invalidate an otherwise valid case. The owner must accept the written rule and matching labeller and model guidance before its use.
 
 **Independent oracle.** The validator has its own exhaustive search and imports nothing from `app.services`. The benchmark judges the system, so it must not ask the system whether a label is arithmetically possible. The oracle agrees with the pipeline's search on the examples and with a third, naive enumeration on 60 generated ledgers.
 
@@ -378,18 +386,24 @@ Each is also given with a bootstrap interval that resamples seeds, because the c
 
 **Trade-off.** Six operators. A surviving mutant is a finding. A killed one proves little. On the dry-run code 99 of 102 mutants were killed and the other 3 were equivalent, which says the Phase 1 and Phase 5 code is tightly tested and says nothing about the older gate code, where a first look found survivors (RP-607).
 
-## Open decisions for the owner
+## DD-31. Agreement and prediction sets are benchmark baselines
+
+**Proposed 2026-12-12.** Add `agreement_cutoff` and `conformal_abstain` to RemitBench only. They produce comparison decisions in the DD-27 format. Only the benchmark evaluator can read calibration labels. No model score, confidence, vote, candidate set or calibration record reaches an authorization path, changes eligibility, validates a proposal, replaces search or suppresses review. DD-25 and INV-02 stand. Keep RP-303 intact. The owner freezes the comparison system, sampling protocol and analysis before the sealed run. The split and all access restrictions of DD-20 remain in force.
+
+Use only development data for calibration. Compare at matched answer rate, with and without generated twins. Freeze comparisons before sealed access. See RP-308.
+
+## Owner decisions and open questions
 
 An implementer never resolves these.
 
-| ID | Question | Needed before | Default if unanswered |
+| ID | Question | Needed before | Decision or default if unanswered |
 | --- | --- | --- | --- |
 | OD-1 | Keep Python 3.9 in the CI matrix? It reached end of life in October 2025, and each new development dependency must still support it. Since 2026-11-15 it also needs the backend CI job pinned to `ubuntu-24.04` (DD-11). | RP-105 | Keep 3.9 and pin versions that support it |
 | OD-2 | Licence for RemitBench data. The repository is all-rights-reserved today, which prevents reuse. | RP-206 | Do not release |
 | OD-3 | Which local model, and a second model family for `P-2llm`? | RP-305 | One model; `P-2llm` is skipped and reported as not run |
 | OD-4 | Who are the seed authors and the second labeller? | RP-203 | Blocked. No substitute. |
-| OD-5 | May an agent commit on a task branch? | Any time | No (DD-23) |
-| OD-6 | OR-Tools needs numpy 2.0.2 or newer. The newest numpy for Python 3.9 is 2.0.2, and it has no wheel for Python 3.13. How should the development lock handle that? (a) One lock compiled under Python 3.9; under Python 3.13 pip builds numpy from source, which took 365 seconds in the dry run and needs a C compiler. CI on Linux can do it, and the pip cache keeps the built wheel. A Windows machine with Python 3.13 and no compiler cannot install the lock. (b) Drop Python 3.9 (OD-1). Then one ordinary lock has wheels everywhere. (c) A separate lock for the oracle, installed under one Python version only, with the CP-SAT tests in their own directory and their own CI job. (d) Two numpy pins with environment markers in one lock, merged by hand after every compile. Only (a) was dry-run. | RP-505 | (a). RP-505 is written for it and stops if the owner chose otherwise. |
+| OD-5 | Builder Git authority | Each READY task | Decided 2026-12-11. One stacked task branch per READY contract in ledger order. DD-23 and R-13 govern author identity and push scope. PRs and merges remain with Prithvi. |
+| OD-6 | OR-Tools development lock for Python 3.9 and 3.13 | RP-505 | Decided 2026-12-11 10:29 UTC. Option (a). The builder compiled one development lock under Python 3.9 with OR-Tools 9.15.6755 and numpy 2.0.2 in RP-505 (`0335431`). Python 3.13 builds numpy from source when needed. Prithvi retains lock review. |
 
 ## Change log
 
@@ -402,3 +416,6 @@ An implementer never resolves these.
 | 2026-11-13 | DD-21 location revised (evaluation code in `backend/remitbench/`, not `backend/app/eval/`). DD-27 added. DD-13 stands, but the task that may edit the prompt is now RP-307, not RP-303. While writing and dry-running the Phase 3 contracts. Needs owner acceptance with them. | Specification author |
 | 2026-11-13 | DD-20 extended (salted split, commitment never overwritten, sentence-fingerprint leak guard). DD-26 added. Both while writing and dry-running the Phase 2 contracts. Needs owner acceptance with them. | Specification author |
 | 2026-11-12 | DD-04, DD-05, DD-07 and DD-09 revised, DD-06 extended, DD-08 and DD-11 validated, while writing and dry-running the Phase 1 contracts. Each revision makes the rule simpler or stricter. None loosens what may be authorized. Needs owner acceptance with the Phase 1 contracts. | Specification author |
+| 2026-12-11 | OD-5 revised. DD-23 and R-13 now specify the builder’s task-branch authority, author identity and the owner’s exclusive PR and merge role. | Prithvi |
+| 2026-12-11 | OD-6 option (a) at 10:29 UTC. The builder compiled the RP-505 development lock under Python 3.9. This is a task-specific exception to the usual lock operator. | Prithvi |
+| 2026-12-12 | Proposed DD-06 whole-call clarification, DD-20 guard limits, DD-26 linked-credit clarification and DD-31 comparison boundary. Confirmation of revised text remains with the owner. | Architect, for review |
